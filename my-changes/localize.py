@@ -111,11 +111,10 @@ def main() -> None:
         if catalog.get("id") == "philly":
             catalog["name"] = "Altoona Locals"  # keep "category" as-is; the build relies on it
 
-    for source in (config.get("sources") or {}).get("playlists", []):
-        if "cities/usphl.m3u" in source.get("url", ""):
-            source["name"] = "IPTV-org Johnstown"
-            source["url"] = "https://iptv-org.github.io/iptv/cities/usjst.m3u"
-
+    # Leave the IPTV-org playlist URLs alone. iptv-org deleted its Johnstown
+    # city playlist (cities/usjst.m3u now returns 404), and a required playlist
+    # that cannot be downloaded stops the whole build. The Philadelphia city
+    # playlist that the original project pins is still available.
     favorites = [f for f in config.get("favorites", []) if f not in PHILLY_FAVORITES]
     config["favorites"] = LOCAL_FAVORITES + [f for f in favorites if f not in LOCAL_FAVORITES]
 

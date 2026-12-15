@@ -15,6 +15,11 @@ jobs:
       - name: Rebuild my copy from the original plus my local channels
         env:
           SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          # The original project's main branch is now the 2.0 alpha, which has a
+          # different channel lineup and deliberately ships without a program
+          # guide. Stay on its archived final v1 release: that is the code base
+          # with the guide and the full channel list this copy is built for.
+          UPSTREAM_V1_TAG: legacy-v1-final-2026-12-14
         run: |
           set -euo pipefail
           git clone --quiet "https://x-access-token:${SYNC_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" mine
@@ -25,8 +30,8 @@ jobs:
           cp .github/workflows/keep-updated.yml "$saved/"
           cp -r my-changes "$saved/"
           git remote add original https://github.com/sondog001-cyber/Stremio-TV.git
-          git fetch --quiet original main
-          git reset --quiet --hard original/main
+          git fetch --quiet --force original "refs/tags/${UPSTREAM_V1_TAG}:refs/tags/${UPSTREAM_V1_TAG}"
+          git reset --quiet --hard "${UPSTREAM_V1_TAG}"
           mkdir -p .github/workflows
           cp "$saved/keep-updated.yml" .github/workflows/keep-updated.yml
           cp -r "$saved/my-changes" ./my-changes
